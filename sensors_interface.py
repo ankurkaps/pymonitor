@@ -2,7 +2,7 @@ import shlex, subprocess, re
 
 sensors_command = "/usr/bin/sensors"
 
-temp_match = re.compile(r"temp.*\+([0-9.]*).*C.*\(.*sensor \= CPU diode")
+temp_match = re.compile(r"temp.*\+([0-9.]*).*C.*")
 
 def run_sensors(cmd):
 	args = shlex.split(cmd)

@@ -1,15 +1,17 @@
 import shlex, subprocess, re
+import os
 
 ip_command = "/sbin/ip -o -f inet addr"
 
+ip_command = "ip -o -f inet addr | grep -v '127.0\|docker0\|br-\|veth'"
+
 ip_match = re.compile(r"[0-9]*:\s*(\S*)\s*inet\s*([0-9.]*)")
-temp_match = re.compile(r"temp.*\+([0-9.]*).*C.*\(.*sensor \= CPU diode")
 
 def run_ip(cmd):
-	args = shlex.split(cmd)
-	proc = subprocess.Popen(args, stdout=subprocess.PIPE)
-	oput = proc.stdout.read().decode("utf-8")
-	
+	#args = shlex.split(cmd)
+	proc = os.popen(cmd)
+	oput = proc.read()
+
 	ips = ip_match.findall(oput)
 
 	ret = set()
