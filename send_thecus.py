@@ -3,7 +3,7 @@ import sys
 
 write_string_msg = 0x11
 
-def send(msg_code, msg, port = '/dev/ttyS1', msg_id = 1):
+def send(msg_code, msg, port = '/dev/ttyS1'):
 	fd = open(port, 'wb')
 	
 	new_msg = bytearray([msg_code])
@@ -14,9 +14,9 @@ def send(msg_code, msg, port = '/dev/ttyS1', msg_id = 1):
 
 	fd.close()
 
-def write_message(msg1, msg2, port = '/dev/ttyS1', msg_id = 1):
+def write_message(msg1, msg2, port = '/dev/ttyS1'):
 	str_msg = '{0:40.40}{1:20.20}'.format(msg1, msg2)
-	send(write_string_msg, str_msg.encode('ascii'), port, msg_id)
+	send(write_string_msg, str_msg.encode('ascii'), port)
 
 if __name__ == '__main__':
 	try:

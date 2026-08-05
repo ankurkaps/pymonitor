@@ -1,16 +1,14 @@
-import shlex, subprocess, re
-import os
+import subprocess, re
 
-ip_command = "/sbin/ip -o -f inet addr"
-
-ip_command = "ip -o -f inet addr | grep -v '127.0\|docker0\|br-\|veth'"
+#ip_command = "/sbin/ip -o -f inet addr"
+ip_command = r"ip -o -f inet addr | grep -v '127.0\|docker0\|br-\|veth'"
 
 ip_match = re.compile(r"[0-9]*:\s*(\S*)\s*inet\s*([0-9.]*)")
 
 def run_ip(cmd):
 	#args = shlex.split(cmd)
-	proc = os.popen(cmd)
-	oput = proc.read()
+	result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+	oput = result.stdout
 
 	ips = ip_match.findall(oput)
 
