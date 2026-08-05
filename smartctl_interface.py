@@ -1,5 +1,4 @@
 import shlex, subprocess
-import os
 
 smart_ctl_command = "/usr/sbin/smartctl -q silent -H -d sat"
 
@@ -21,7 +20,8 @@ def run_smartctl(cmd):
 		return "X"
 
 def get_smart_info():
-	output = os.popen("for i in $(lsscsi -b | grep '6:\|7:\|8:\|9:\|10:' | awk '{print $1$2}' | sed 's/\[//' | sed 's/]/|/' | sed 's/:0:0:0//'); do echo $i; done;")
+	cmd = r"for i in $(lsscsi -b | grep '6:\|7:\|8:\|9:\|10:' | awk '{print $1$2}' | sed 's/\[//' | sed 's/]/|/' | sed 's/:0:0:0//'); do echo $i; done;"
+	proc = subprocess.Popen(cmd, shell=True, stdout=subprocess.PIPE, text=True)
 
 	ret = "Disks: ["
 	disks = {
@@ -32,16 +32,11 @@ def get_smart_info():
 		'10': None
 	}
 
-
-	while True:
-		line = output.readline()
-
+	for line in proc.stdout:
 		if line:
 			s = line.split("|")
-			disks[s[0]]=s[1].rstrip()
-		else:
-			break
-
+			if len(s) >= 2:
+				disks[s[0]] = s[1].rstrip()
 
 	for key in disks:
 		disk = disks[key]
