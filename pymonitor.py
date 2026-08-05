@@ -1,6 +1,9 @@
-#!/usr/bin/env python3.1
+#!/usr/bin/env python3
 
-import os, re, imp
+import importlib.util
+import os
+import re
+import sys
 from daemon3x import daemon
 from optparse import OptionParser
 import time
@@ -34,7 +37,10 @@ for file in os.listdir(mod_dir):
 	if match:
 		fname = os.path.join(mod_dir, file)
 		mname = match.groups(0)[0]
-		mod = imp.load_source(mname, fname)
+		spec = importlib.util.spec_from_file_location(mname, fname)
+		mod = importlib.util.module_from_spec(spec)
+		sys.modules[mname] = mod
+		spec.loader.exec_module(mod)
 
 		mod_desc = { "name": mname, "mod": mod }
 		if get_text in dir(mod):
